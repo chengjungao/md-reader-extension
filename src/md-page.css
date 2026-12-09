@@ -1,0 +1,252 @@
+/* =====================================================================
+   网页模式（用浏览器直接打开 .md）—— 外壳样式
+   ---------------------------------------------------------------------
+   页面原内容被整体替换，所以这里的 DOM 是「我们的」。但样式只写在
+   #mdpv-root 作用域内，变量也定义在根上，万一注入时机出岔子也不会
+   波及原页面。正文排版不在这里 —— 见 markdown.css（与阅读器共用）。
+   ===================================================================== */
+
+#mdpv-root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+               "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Code",
+               Consolas, "Liberation Mono", Menlo, monospace;
+
+  --font-size: 16px;
+  --content-w: 820px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------ 浅色 ------------------------------ */
+#mdpv-root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-elev: #ffffff;
+  --bg-sub: #f6f7f9;
+  --bg-hover: #eef0f4;
+  --bg-active: #e4ebfa;
+  --bg-code: #f5f7fa;
+  --bg-mark: #fdf3b5;
+  --text: #1b1f27;
+  --text-2: #4a5261;
+  --text-dim: #7c8595;
+  --border: #e3e7ee;
+  --border-2: #d3d9e3;
+  --accent: #2f62e8;
+  --accent-weak: #e8eeff;
+  --accent-text: #ffffff;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
+  --quote-bar: #c9d4f5;
+  --scroll-thumb: #cfd5e0;
+  --bar-bg: rgba(255, 255, 255, .88);
+}
+
+/* ------------------------------ 深色 ------------------------------ */
+#mdpv-root[data-theme="dark"] {
+  --bg: #15181d;
+  --bg-elev: #1a1e25;
+  --bg-sub: #1b1f26;
+  --bg-hover: #232833;
+  --bg-active: #26314a;
+  --bg-code: #1c2129;
+  --bg-mark: #6b5300;
+  --text: #dfe4ec;
+  --text-2: #b3bccb;
+  --text-dim: #828d9f;
+  --border: #272c36;
+  --border-2: #333a47;
+  --accent: #7fa6ff;
+  --accent-weak: #1e2a44;
+  --accent-text: #0e1116;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
+  --quote-bar: #3a4766;
+  --scroll-thumb: #38404e;
+  --bar-bg: rgba(26, 30, 37, .9);
+}
+
+#mdpv-root * { box-sizing: border-box; }
+#mdpv-root [hidden] { display: none !important; }
+
+/* ------------------------------ 顶栏 ------------------------------ */
+#mdpv-root .mdpv-bar {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bar-bg);
+  backdrop-filter: saturate(180%) blur(12px);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+#mdpv-root .mdpv-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+#mdpv-root .mdpv-tag {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-size: 10.5px;
+  letter-spacing: .02em;
+}
+
+#mdpv-root .mdpv-actions {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#mdpv-root .mdpv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+}
+#mdpv-root .mdpv-btn:hover { background: var(--bg-hover); color: var(--text); }
+#mdpv-root .mdpv-btn:active { transform: translateY(.5px); }
+#mdpv-root .mdpv-btn.on {
+  background: var(--accent-weak);
+  color: var(--accent);
+  border-color: var(--accent-weak);
+}
+#mdpv-root .mdpv-btn.done { color: var(--accent); border-color: var(--accent); }
+#mdpv-root .mdpv-btn .ico {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  display: block;
+}
+#mdpv-root .mdpv-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+/* ------------------------------ 正文区 ------------------------------ */
+#mdpv-root .mdpv-main {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+#mdpv-root .mdpv-main::-webkit-scrollbar { width: 10px; height: 10px; }
+#mdpv-root .mdpv-main::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background-clip: content-box;
+  background-color: var(--scroll-thumb);
+}
+#mdpv-root .mdpv-main::-webkit-scrollbar-thumb:hover { background-color: var(--text-dim); }
+
+/* 覆盖 markdown.css 里为阅读器定的内边距 —— 这里上方有顶栏，底部不必留太多 */
+#mdpv-root .markdown {
+  padding: 26px 32px 96px;
+}
+
+/* 原文视图 */
+#mdpv-root .mdpv-raw {
+  max-width: var(--content-w);
+  margin: 0 auto;
+  padding: 26px 32px 96px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 2;
+}
+
+/* 空文档 */
+#mdpv-root .mdpv-empty {
+  max-width: 520px;
+  margin: 12vh auto 0;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* 顶部提示条（如「已切到原文」） */
+#mdpv-root .mdpv-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  max-width: min(88vw, 520px);
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  animation: mdpv-fade .18s ease-out;
+  z-index: 3;
+}
+@keyframes mdpv-fade {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ------------------------------ 窄屏 / 打印 ------------------------------ */
+@media (max-width: 620px) {
+  #mdpv-root .mdpv-bar { padding: 0 8px 0 12px; gap: 8px; }
+  #mdpv-root .mdpv-bar .mdpv-hide-sm { display: none; }
+  #mdpv-root .markdown,
+  #mdpv-root .mdpv-raw { padding: 18px 18px 80px; }
+}
+
+@media print {
+  #mdpv-root { position: static; display: block; }
+  #mdpv-root .mdpv-bar,
+  #mdpv-root .mdpv-toast { display: none !important; }
+  #mdpv-root .mdpv-main { overflow: visible; }
+  #mdpv-root .markdown { max-width: none; padding: 0; }
+}

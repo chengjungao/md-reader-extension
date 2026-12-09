@@ -1,0 +1,366 @@
+/* =====================================================================
+   拾光 Markdown —— 正文排版（纯内容样式）
+   单一来源：阅读器（src/reader.html）与网页模式（src/md-page.js）都加载它。
+   只依赖 CSS 变量，不定义变量、不管布局外壳 —— 变量由各宿主自己给。
+   ===================================================================== */
+
+.markdown {
+  max-width: var(--content-w);
+  margin: 0 auto;
+  padding: 30px 32px 140px;
+  font-size: var(--font-size);
+  line-height: 1.82;
+  color: var(--text);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.markdown > :first-child { margin-top: 0; }
+
+.markdown h1, .markdown h2, .markdown h3,
+.markdown h4, .markdown h5, .markdown h6 {
+  position: relative;
+  margin: 1.9em 0 .7em;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -.008em;
+  scroll-margin-top: 16px;
+}
+.markdown h1 {
+  font-size: 1.72em;
+  padding-bottom: .32em;
+  border-bottom: 1px solid var(--border-2);
+  margin-top: 0;
+}
+.markdown h2 {
+  font-size: 1.38em;
+  padding-bottom: .26em;
+  border-bottom: 1px solid var(--border-2);
+}
+.markdown h3 { font-size: 1.16em; }
+.markdown h4 { font-size: 1.04em; }
+.markdown h5, .markdown h6 { font-size: .96em; color: var(--text-2); }
+
+.md-h-anchor {
+  position: absolute;
+  left: -1.1em;
+  padding-right: 6px;
+  color: var(--text-dim);
+  text-decoration: none;
+  opacity: 0;
+  font-weight: 400;
+  transition: opacity .12s;
+}
+.markdown h1:hover .md-h-anchor,
+.markdown h2:hover .md-h-anchor,
+.markdown h3:hover .md-h-anchor,
+.markdown h4:hover .md-h-anchor,
+.markdown h5:hover .md-h-anchor,
+.markdown h6:hover .md-h-anchor { opacity: .55; }
+
+.markdown p { margin: .85em 0; }
+
+.markdown a, .md-link {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  transition: border-color .12s;
+}
+.markdown a:hover { border-bottom-color: currentColor; }
+.md-link-external::after {
+  content: "↗";
+  display: inline-block;
+  margin-left: 1px;
+  font-size: .82em;
+  opacity: .65;
+  transform: translateY(-.15em);
+}
+
+.markdown strong { font-weight: 650; }
+.markdown em { font-style: italic; }
+.markdown del { color: var(--text-dim); }
+
+.markdown ul, .markdown ol { margin: .7em 0; padding-left: 1.6em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .2em 0; }
+.markdown ul { list-style: disc; }
+.markdown ul ul { list-style: circle; }
+.markdown ul ul ul { list-style: square; }
+.markdown li.md-task-item { list-style: none; margin-left: -.35em; }
+
+/* 任务清单勾选框：自定义样式，保证暗色下也看得清（原生 disabled checkbox 在暗色里几乎是黑块） */
+.md-task {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0 7px 0 0;
+  border: 1.5px solid var(--border-2);
+  border-radius: 4px;
+  background: var(--bg);
+  vertical-align: -2px;
+  cursor: default;
+}
+.md-task:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.md-task:checked::after {
+  content: "";
+  position: absolute;
+  left: 3.5px;
+  top: .5px;
+  width: 3.5px;
+  height: 7.5px;
+  border: solid var(--accent-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+
+.markdown blockquote, .md-quote {
+  margin: 1em 0;
+  padding: .15em 0 .15em 1em;
+  border-left: 3px solid var(--quote-bar);
+  color: var(--text-2);
+}
+.markdown blockquote > :first-child { margin-top: 0; }
+.markdown blockquote > :last-child { margin-bottom: 0; }
+
+.markdown hr {
+  height: 1px;
+  margin: 2em 0;
+  border: none;
+  background: var(--border);
+}
+
+/* 行内代码 */
+.md-code-inline {
+  padding: .14em .38em;
+  margin: 0 .06em;
+  border-radius: 5px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: .875em;
+  color: var(--text);
+}
+
+/* 代码块 */
+.md-code-block {
+  position: relative;
+  margin: 1.1em 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-code);
+  overflow: hidden;
+}
+.md-code-lang {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 3px 10px;
+  border-bottom-left-radius: var(--radius);
+  background: var(--bg-hover);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  pointer-events: none;
+}
+.md-code-copy {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  background: var(--bg-elev);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .13s;
+  z-index: 2;
+}
+.md-code-block:hover .md-code-copy { opacity: 1; }
+.md-code-copy:hover { background: var(--bg-hover); color: var(--text); }
+.md-code-copy.done { color: var(--accent); border-color: var(--accent); }
+
+.md-code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: .86em;
+  line-height: 1.62;
+  tab-size: 4;
+}
+.md-code-block code { font-family: inherit; color: var(--text); }
+
+/* Mermaid 图表 */
+.md-diagram {
+  margin: 1.2em 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sub);
+  overflow: hidden;
+}
+.md-diagram-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px 5px 11px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-hover);
+}
+.md-diagram-head .md-code-lang {
+  position: static;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.md-diagram-ops { display: flex; gap: 6px; }
+.md-diagram-btn,
+.md-diagram .md-code-copy {
+  position: static;
+  padding: 3px 9px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  background: var(--bg-elev);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 1;
+  transition: background .13s, color .13s, border-color .13s;
+}
+.md-diagram-btn:hover,
+.md-diagram .md-code-copy:hover { background: var(--bg-hover); color: var(--text); }
+.md-diagram-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.md-diagram .md-code-copy.done { color: var(--accent); border-color: var(--accent); }
+
+.md-diagram-body {
+  padding: 16px 12px;
+  overflow-x: auto;
+  text-align: center;
+}
+.md-diagram-body > svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.md-diagram-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0;
+  color: var(--text-dim);
+  font-size: 12.5px;
+}
+.md-diagram-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--border-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: md-spin .7s linear infinite;
+}
+@keyframes md-spin { to { transform: rotate(360deg); } }
+
+.md-diagram-error {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  border-left: 3px solid #d9534f;
+  background: rgba(217, 83, 79, .07);
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.md-diagram-error b { color: #d9534f; font-weight: 600; }
+.md-diagram-error span { color: var(--text-2); font-family: var(--font-mono); font-size: 11.5px; word-break: break-word; }
+.md-diagram-error em { color: var(--text-dim); font-style: normal; font-size: 11.5px; }
+
+.md-diagram-src {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-code);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: .84em;
+  line-height: 1.6;
+  text-align: left;
+  tab-size: 2;
+}
+.md-diagram-src code { font-family: inherit; color: var(--text); }
+
+/* 表格 */
+.md-table-wrap { margin: 1.15em 0; overflow-x: auto; border-radius: var(--radius); }
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .93em;
+  line-height: 1.6;
+}
+.md-table th, .md-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.md-table thead th {
+  background: var(--bg-sub);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.md-table tbody tr:hover { background: var(--bg-sub); }
+
+/* 图片 */
+.md-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.1em auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-sub);
+}
+.md-img-broken {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px dashed var(--border-2);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  font-size: .86em;
+  font-style: normal;
+}
+
+/* front matter */
+.md-front-matter {
+  margin: 0 0 1.4em;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sub);
+  font-size: .84em;
+  color: var(--text-2);
+}
+.md-front-matter summary { cursor: pointer; color: var(--text-dim); }
+.md-fm-row { font-family: var(--font-mono); font-size: .95em; padding: 2px 0; }
+
+.md-empty { color: var(--text-dim); }
+
+.markdown mark { background: var(--bg-mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+.markdown mark.current { outline: 2px solid var(--accent); }

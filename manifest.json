@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "拾光 Markdown 阅读器",
+  "version": "1.2.0",
+  "description": "本地目录阅读 Markdown，也可以直接用浏览器打开 .md 就渲染。目录树、全文搜索、大纲、Mermaid 图表、明暗主题、进度记忆。",
+  "minimum_chrome_version": "109",
+  "action": {
+    "default_title": "打开 Markdown 阅读器",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "tabs",
+    "storage",
+    "unlimitedStorage",
+    "clipboardWrite",
+    "offscreen"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "file:///*.md*",
+        "*://*/*.md*"
+      ],
+      "js": [
+        "src/md-renderer.js",
+        "src/mermaid-setup.js",
+        "src/md-page.js"
+      ],
+      "css": [
+        "src/markdown.css",
+        "src/md-page.css"
+      ],
+      "run_at": "document_end",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+M",
+        "mac": "Command+Shift+M"
+      },
+      "description": "打开 Markdown 阅读器"
+    }
+  }
+}

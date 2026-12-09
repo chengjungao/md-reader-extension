@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拾光 Markdown 阅读器</title>
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="markdown.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ─────────────── 工具栏 ─────────────── -->
+    <header class="toolbar">
+      <div class="tb-group">
+        <button class="btn btn-primary" id="btnOpenDir" title="选择本地文件夹（会记住，下次自动打开）">
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M1.5 4.2c0-.6.5-1.1 1.1-1.1h3.1l1.3 1.5h5.4c.6 0 1.1.5 1.1 1.1v6.1c0 .6-.5 1.1-1.1 1.1H2.6c-.6 0-1.1-.5-1.1-1.1V4.2z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          打开文件夹
+        </button>
+        <button class="btn" id="btnOpenFiles" title="选择若干 Markdown 文件">
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M3.5 1.8h5l3.5 3.5v8.9H3.5z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.4 1.9v3.5h3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          打开文件
+        </button>
+        <button class="icon-btn" id="btnRefresh" title="重新扫描磁盘（读取最新内容）">
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 1.8v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="tb-search">
+        <svg viewBox="0 0 16 16" class="ico search-ico" aria-hidden="true"><circle cx="7" cy="7" r="4.3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.3 10.3L14 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索文件名或正文…" autocomplete="off" spellcheck="false" aria-label="搜索">
+        <button class="search-clear" id="btnSearchClear" title="清空" hidden>
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="tb-group tb-right">
+        <button class="icon-btn" id="btnSidebar" title="文件列表（Ctrl+B）">
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 2.8v10.4" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="icon-btn" id="btnToc" title="大纲（Ctrl+Shift+B）">
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M2.6 4h6M2.6 8h10M2.6 12h7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+        </button>
+        <span class="tb-sep"></span>
+        <button class="icon-btn" id="btnCopySource" title="复制这篇文档的 Markdown 原文（Ctrl+Shift+C）" disabled>
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><rect x="5.6" y="1.9" width="8.5" height="8.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M10.4 12.7v.9c0 .55-.45 1-1 1H2.9c-.55 0-1-.45-1-1V7c0-.55.45-1 1-1h.9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </button>
+        <span class="tb-sep"></span>
+        <button class="icon-btn txt-ico" id="btnFontMinus" title="缩小字号">A−</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="icon-btn txt-ico" id="btnFontPlus" title="放大字号">A+</button>
+        <span class="tb-sep"></span>
+        <button class="icon-btn" id="btnWidth" title="切换正文宽度：标准">
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M2 3.2h12M4.4 8h7.2M3 12.8h10" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="切换主题：跟随系统">
+          <svg viewBox="0 0 16 16" class="ico" id="themeIcon" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.4a5.6 5.6 0 0 0 0 11.2z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ─────────────── 权限提示条 ─────────────── -->
+    <div class="banner" id="permBanner" hidden>
+      <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.6v4.2M8 11.2v.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="banner-text" id="permText"></span>
+      <button class="btn btn-sm btn-primary" id="btnRestore">重新连接</button>
+      <button class="btn btn-sm" id="btnForget">忘掉这个目录</button>
+    </div>
+
+    <!-- ─────────────── 文件网址权限提示（网页模式需要） ─────────────── -->
+    <div class="banner" id="fileBanner" hidden>
+      <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M3.2 7.2V5.4a2.3 2.3 0 0 1 4.6 0v1.8" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="7.2" width="7" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M11.6 3.4h3.2M13.2 1.8v3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span class="banner-text" id="fileText">现在还不能读写本地文件。开启「允许访问文件网址」后，双击本地 .md 也能直接渲染。</span>
+      <button class="btn btn-sm btn-primary" id="btnFileAccess">去开启</button>
+      <button class="btn btn-sm" id="btnFileDismiss">知道了</button>
+    </div>
+
+    <!-- ─────────────── 主体 ─────────────── -->
+    <main class="layout" id="layout">
+
+      <!-- 左侧：文件树 -->
+      <aside class="pane sidebar" id="sidebar">
+        <div class="pane-head">
+          <span class="pane-title" id="rootName" title="">未打开目录</span>
+          <span class="pane-count" id="fileCount"></span>
+        </div>
+        <div class="pane-body" id="treeWrap">
+          <div class="tree" id="tree"></div>
+        </div>
+        <div class="pane-foot">
+          <span id="statusText">就绪</span>
+        </div>
+      </aside>
+
+      <!-- 中间：正文 -->
+      <section class="pane viewer" id="viewer">
+        <div class="doc-head" id="docHead" hidden>
+          <div class="doc-path" id="docPath"></div>
+          <div class="doc-meta" id="docMeta"></div>
+        </div>
+        <div class="pane-body" id="articleWrap">
+          <article class="markdown" id="article"></article>
+          <div class="welcome" id="welcome">
+            <div class="welcome-inner">
+              <div class="welcome-logo">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <rect x="4" y="8" width="56" height="48" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
+                  <path d="M4 20h56" stroke="currentColor" stroke-width="3"/>
+                  <circle cx="11" cy="14" r="1.8" fill="currentColor"/><circle cx="17" cy="14" r="1.8" fill="currentColor"/><circle cx="23" cy="14" r="1.8" fill="currentColor"/>
+                  <path d="M14 28h20M14 34h36M14 40h30M14 46h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h1>拾光 Markdown 阅读器</h1>
+              <p class="welcome-sub">把一整个目录的笔记拖进来，安静地读。</p>
+              <div class="welcome-actions">
+                <button class="btn btn-primary btn-lg" id="btnWelcomeDir">选择文件夹</button>
+                <button class="btn btn-lg" id="btnWelcomeFiles">选择文件</button>
+              </div>
+              <ul class="welcome-tips">
+                <li><b>记住上次</b>　打开的目录会被记住，下次进来直接续读，连滚到哪儿都记得。</li>
+                <li><b>缓存快照</b>　正文会存进本地数据库，就算没给权限也能继续读旧内容。</li>
+                <li><b>拖拽导入</b>　直接把文件夹或 .md 文件拖到这个窗口里。</li>
+                <li><b>网页直开</b>　浏览器里直接打开 .md 也能渲染，不用先进这个页面。</li>
+                <li><b>图表</b>　mermaid 代码块会渲染成矢量图，可切源码或一键复制。</li>
+                <li><b>快捷键</b>　Ctrl+K 搜索 · Ctrl+B 侧栏 · Ctrl+Shift+C 复制原文 · Ctrl+Shift+L 换主题</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：大纲 -->
+      <aside class="pane toc" id="toc">
+        <div class="pane-head"><span class="pane-title">大纲</span></div>
+        <div class="pane-body"><div id="tocList" class="toc-list"></div></div>
+      </aside>
+    </main>
+
+    <!-- 搜索浮层 -->
+    <div class="search-panel" id="searchPanel" hidden>
+      <div class="sp-head">
+        <span id="spTitle">搜索结果</span>
+        <button class="icon-btn" id="spClose" title="关闭">
+          <svg viewBox="0 0 16 16" class="ico" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="sp-body" id="spBody"></div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+    <div class="drop-hint" id="dropHint" hidden><div>松手即导入</div></div>
+
+    <input type="file" id="filePicker" multiple hidden
+           accept=".md,.markdown,.mdx,.txt,text/markdown,text/plain">
+  </div>
+
+  <script src="md-renderer.js"></script>
+  <script src="mermaid-setup.js"></script>
+  <script src="store.js"></script>
+  <script src="reader.js"></script>
+</body>
+</html>

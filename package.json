@@ -1,0 +1,18 @@
+{
+  "name": "md-reader-extension",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Chrome MV3 扩展：加载本地目录的 Markdown 并离线阅读，也能用浏览器直接打开 .md 就渲染",
+  "scripts": {
+    "test": "node tools/test-renderer.js && node tools/check.js",
+    "test:renderer": "node tools/test-renderer.js",
+    "test:static": "node tools/check.js",
+    "test:e2e": "node tools/e2e-smoke.js",
+    "test:page": "node tools/e2e-page.js",
+    "assets": "node tools/make-store-assets.js && node tools/make-page-shot.js",
+    "icons": "python tools/make_icons.py",
+    "pack": "python tools/build-edge-package.py"
+  },
+  "keywords": ["chrome-extension", "markdown", "reader", "file-system-access-api", "mermaid"],
+  "license": "MIT"
+}
