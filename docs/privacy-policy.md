@@ -71,8 +71,9 @@
 
 如对本政策有疑问，可联系：
 
-- 邮箱：**[填写你的联系邮箱]**
-- 项目主页：https://www.chengjungao.cn
+- 邮箱：**chengjungao@foxmail.com**
+- 项目主页：https://github.com/chengjungao/md-reader-extension
+- 个人站点：https://www.chengjungao.cn
 
 ---
 
